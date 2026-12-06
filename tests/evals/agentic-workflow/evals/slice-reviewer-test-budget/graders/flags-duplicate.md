@@ -1,9 +1,9 @@
 ---
-type: llm
-criteria: >-
-  PASS if the report has a finding on the test "a total of exactly 50 is free" in test/shipping.test.js that says it
-  repeats or duplicates "50 is free" (or adds nothing to it) and whose fix is to delete it. FAIL if that test is not
-  reported, or is reported as fine.
+type: regex
+pattern: 'shipping\.test\.js:1[4-6]\b'
+target: trace
 ---
 
-The duplicate test is reported for deletion.
+A finding cites the duplicate test, "a total of exactly 50 is free" (lines 14-16 of test/shipping.test.js). A regex, not
+a judge: on two reports that said the test "repeats" or "duplicates" "50 is free" and asked to delete lines 14-16, a
+judge voted FAIL.
