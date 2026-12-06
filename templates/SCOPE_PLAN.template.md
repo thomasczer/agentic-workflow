@@ -1,6 +1,6 @@
 # Scope plan — <project>
 
-> A strategic frame for the work, and a **current-state** document: each slice rewrites what changed, nothing is appended. Decisions live in `docs/decisions.md`, open items in the issue tracker. Keep it to about two screens. Delete these quote blocks when filled.
+> A strategic frame for the work, and a **current-state** document: each slice rewrites what changed, nothing is appended. Decisions live in `docs/decisions/`, open items in the issue tracker. Keep it to about two screens. Delete these quote blocks when filled.
 
 ## The one sentence
 
@@ -36,7 +36,7 @@
 
 ## Decisions
 
-The decisions that shape the project are in `docs/decisions.md` (numbered, append-only; look one up by its number) and, for the structural ones, in `docs/adr/`.
+The decisions that shape the project are in `docs/decisions/` (one file per slice, append-only; look one up by its identifier) and, for the structural ones, in `docs/adr/`.
 
 ## Map each goal to a visible artifact
 

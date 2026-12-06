@@ -45,7 +45,7 @@ The orchestrator's model is checked by a hook too: `/start-feature` is **blocked
 ```text
 BOOTSTRAP.md   the procedure the agent follows (the heart of this repo)
 install.sh     no-clobber copy of payload/ (+ optional modules) into a target
-payload/       copied verbatim: .claude/{skills,agents,hooks}, settings.json, PR template, docs/plans
+payload/       copied verbatim: .claude/{skills,agents,hooks}, settings.json, PR template, docs/plans, docs/decisions
 tests/         checks for the toolkit itself (guard-git command matrix)
 templates/     filled in during bootstrap: CLAUDE.md, SCOPE_PLAN.md, README.md
 optional/      opt-in modules — time-box (slice clock + budget contract) for projects with a deadline, ai-usage-log (/log-decision + AI_WORKFLOW writeup) for projects that require it
