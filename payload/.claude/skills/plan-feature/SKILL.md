@@ -4,6 +4,7 @@ description: Plan a feature or slice before any implementation and write a short
 argument-hint: <feature name / short description>
 context: fork
 model: fable
+effort: high
 ---
 
 We are planning: $ARGUMENTS
