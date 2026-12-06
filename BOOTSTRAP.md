@@ -28,7 +28,7 @@ Check the machine, and report anything missing to the user **before** going furt
 | `jq` or `python3`    | the hooks parse their JSON input with one of them                             | **stop**: without either, `guard-git.sh` silently lets everything through |
 | `mise`               | assumed available; the single handler for every language runtime and dev tool | stop and ask — see below                                                  |
 | `gh` (authenticated) | opening PRs, checking merges                                                  | ask the user how they want to proceed                                     |
-| `claude` ≥ 2.1.293   | the `Explore` agent runs on Haiku 5.5, which needs this version               | ask the user to update Claude Code                                        |
+| `claude` ≥ 2.1.327   | the test gate (`SubagentStop`) runs once (2.1.311), shows a failure (2.1.327) | ask the user to update Claude Code                                        |
 
 **Runtimes go through `mise`, always.** Never install a language runtime or version manager another way (no nvm, pyenv, rustup-by-hand, system packages, `curl | sh`). Pin what the project needs in a committed `mise.toml` (`mise use node@22`, `mise use python@3.13`, …) so the environment is reproducible from the repo alone; CLI dev tools that mise can provide (formatters, linters, task runners) are pinned there too. If the shell running your commands is not mise-activated, prefix them with `mise exec --` (or `mise x --`).
 
