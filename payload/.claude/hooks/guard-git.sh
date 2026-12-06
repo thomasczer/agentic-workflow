@@ -6,6 +6,10 @@
 #   - no new branch created from a slice branch (`git switch -c`, `git checkout -b`):
 #     a slice starts from the default branch, after the previous one is merged
 # Exit 2 blocks the tool call and feeds stderr back to the agent.
+# The guard fails closed. `.claude/settings.json` wires it with `"onFailure": "block"` (Claude Code
+# 2.1.295+): a guard that cannot start, times out or crashes blocks the Bash call, where the default
+# lets it through. And without jq or python3 the command cannot be read: what mentions git is
+# refused, the rest goes through (so that the missing tool can still be installed).
 # Escape hatch, for the user-approved bootstrap baseline only: prefix the command
 # with ALLOW_MAIN=1 (e.g. `ALLOW_MAIN=1 git commit -m "chore: bootstrap ..."`).
 # Stacking a branch on another one on purpose, with the user's agreement: ALLOW_STACK=1.
@@ -16,6 +20,14 @@
 set -uo pipefail
 
 input=$(cat)
+
+if ! command -v jq >/dev/null 2>&1 && ! command -v python3 >/dev/null 2>&1; then
+  case "$input" in *git*)
+    echo "Blocked by .claude/hooks/guard-git.sh: neither jq nor python3 is installed, so the guard cannot read this command, and it mentions git. Tell the user to install one of them; nothing that mentions git runs until then." >&2
+    exit 2 ;;
+  esac
+  exit 0
+fi
 
 field() { # field <jq-path> <python-expr>
   if command -v jq >/dev/null 2>&1; then

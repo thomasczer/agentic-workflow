@@ -6,7 +6,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR\"/payload/.claude/hooks/guard-git.sh"
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/payload/.claude/hooks/guard-git.sh",
+            "onFailure": "block"
           }
         ]
       }
