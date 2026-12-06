@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Smoke test of slice-clock.sh (sub-directory, "2 h" limit, projection from the budget table, unreadable
 # limit, no default branch), of the format hook (repository boundary, mix from the nearest mix.exs), of the implementer's red-bar
-# gate (gate-tests.sh: off without a command file, blocks on red, passes on green, runs at the repo root)
+# gate (gate-tests.sh: off without a command file, blocks on red unless the report declares it, passes on green, runs at the repo root)
 # of the post-compaction re-injection (reinject-after-compact.sh: branch, plan, commits, changed and untracked files) and of the orchestrator check (orchestrator-check.sh: records the model — under claude -p from the --model flag or ANTHROPIC_MODEL —, blocks /start-feature off-model, records a /model switch and notes it when the session is orchestrating). Read the output; needs git, jq.
 # Usage: bash tests/scripts-smoke.sh
 set -uo pipefail
@@ -55,6 +55,13 @@ mkdir -p "$T/repo/.claude/hooks"
 printf 'no command file: '; gate
 printf '# the test command\ntest -f SCOPE_PLAN.md && echo at-root && false\n' > "$T/repo/.claude/hooks/gate-tests.cmd"
 printf 'red (expect exit 2, Blocked…): '; gate
+# The declared exit: a report with a line starting `GATE RED:` ends the agent on a red bar.
+gater() { jq -n --arg c "$T/repo/web" --arg m "$1" --arg t "${2:-}" '{cwd:$c,hook_event_name:"SubagentStop",last_assistant_message:$m,agent_transcript_path:$t}' | CLAUDE_PROJECT_DIR="$T/repo" MISE_DATA_DIR="$T/no-mise" PATH="${3:-$PATH}" "$BASH" "$G" > "$T/gate.out" 2>&1; echo "exit $? — $(head -c 90 "$T/gate.out")"; }
+printf 'red, the report declares it (expect exit 0): '; gater $'**GATE RED:** the database is not reachable here\n…'
+printf 'red, the words inside a sentence (expect exit 2): '; gater 'All green, no GATE RED: to declare.'
+# The same without jq: python3 reads the input and the transcript (MISE_DATA_DIR off: the hook puts mise shims first in PATH).
+nojq="$T/nojq"; mkdir -p "$nojq"; for b in python3 git grep head tail cat bash; do ln -s "$(command -v "$b")" "$nojq/$b"; done
+printf 'without jq — the report declares it (expect exit 0): '; gater 'GATE RED: a test was red before this task' '' "$nojq"
 printf 'test -f SCOPE_PLAN.md\n' > "$T/repo/.claude/hooks/gate-tests.cmd"
 printf 'green at the repo root (expect exit 0): '; gate
 echo "--- orchestrator check (marker in the session scratchpad):"

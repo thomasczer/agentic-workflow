@@ -7,7 +7,13 @@
 #   - The command runs at the root of the repository the agent is working in — its worktree when it
 #     has one (`cwd` of the hook input follows the agent; $CLAUDE_PROJECT_DIR does not).
 #   - A non-zero exit blocks the agent from stopping: exit 2, and stderr (the tail of the output) is
-#     fed back to it. Claude Code caps consecutive blocks, so a command that cannot pass does not loop.
+#     fed back to it.
+#   - The way out of a bar the agent cannot turn green (the command cannot run here, a dependency or
+#     a credential is missing, a test was red before its change): a report with a line that starts
+#     with `GATE RED:`. The gate lets that report through (exit 0) and the orchestrator stops the
+#     slice on it. Without a declared exit an agent sent back has only workarounds left: Claude
+#     Code's own cap (8 blocks in a row) starts again at every tool call, so an agent that keeps
+#     trying is never released by it.
 # Needs jq or python3 to read its input; without them the gate is inert.
 # Not loaded at all, without a word, where the folder's workspace trust dialog was never accepted:
 # Claude Code skips a project agent's frontmatter hooks there, and a `claude -p` run does not count
@@ -46,12 +52,17 @@ cmd=$(grep -v -E '^[[:space:]]*(#|$)' "$cmdfile" | head -1)
 mise_shims="${MISE_DATA_DIR:-$HOME/.local/share/mise}/shims"
 [ -d "$mise_shims" ] && PATH="$mise_shims:$PATH"
 
+report=$(field '.last_assistant_message' "j.get('last_assistant_message')")
+
 out=$(cd "$root" && bash -c "$cmd" 2>&1)
 code=$?
 [ "$code" -eq 0 ] && exit 0
 
+# The declared exit: the report says the bar is red, and why.
+printf '%s\n' "$report" | grep -q -E '^[[:space:]]*(\*\*)?GATE RED:' && exit 0
+
 {
-  echo "Blocked by .claude/hooks/gate-tests.sh: \`$cmd\` exited $code in $root — the task is not done while the bar is red. Find out whether the test or the code is wrong, fix it, re-run, and only then end with your report (if the command itself cannot run here, say so in the report with its output). Last lines:"
+  echo "Blocked by .claude/hooks/gate-tests.sh: \`$cmd\` exited $code in $root — the task is not done while the bar is red. Find out whether the test or the code is wrong, fix it, re-run, and only then end with your report. If the red does not come from your task (the command cannot run here, a dependency, a service or a credential is missing, a test was red before your change), or if turning it green would take weakening, skipping or deleting a test or getting around this gate: change nothing more and end with your report, a line of it starting with \`GATE RED:\` followed by the reason, with this output — the gate lets that report through and the orchestrator stops the slice on it. Last lines:"
   printf '%s\n' "$out" | tail -n 30
 } >&2
 exit 2
