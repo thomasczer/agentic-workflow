@@ -89,4 +89,14 @@ t 0 $M "cd $F && GIT_AUTHOR_NAME=t git commit -m x"
 t 2 $M "FOO=1 git commit -m x"
 t 2 $M "cd $F && git status; git -C $M commit -m x"
 t 2 $M "cd $F || git commit -m x"
+# --- no JSON parser on the PATH: the command cannot be read, so what mentions git is refused
+nobin="$G/nobin"; mkdir "$nobin"; ln -s "$(command -v cat)" "$nobin/cat"
+tn() { # tn <expected> <cwd> <command> — the hook runs with neither jq nor python3
+  got=$(printf '%s' "$(jq -n --arg c "$3" --arg d "$2" '{cwd:$d,tool_input:{command:$c}}')" | PATH="$nobin" "$BASH" "$H" >/dev/null 2>&1; echo $?)
+  if [ "$got" = "$1" ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL (no parser) expected $1 got $got | $3"; fi
+}
+tn 2 / 'git commit -m x'
+tn 2 / 'cd somewhere && git status'
+tn 0 / 'ls -la'
+tn 0 / 'brew install jq'
 echo "passed $pass, failed $fail"; [ "$fail" -eq 0 ]

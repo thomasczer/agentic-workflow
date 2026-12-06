@@ -8,7 +8,7 @@
 #     has one (`cwd` of the hook input follows the agent; $CLAUDE_PROJECT_DIR does not).
 #   - A non-zero exit blocks the agent from stopping: exit 2, and stderr (the tail of the output) is
 #     fed back to it. Claude Code caps consecutive blocks, so a command that cannot pass does not loop.
-# Needs jq or python3 to read its input; without them the gate is inert, like guard-git.sh.
+# Needs jq or python3 to read its input; without them the gate is inert.
 set -uo pipefail
 
 input=$(cat)

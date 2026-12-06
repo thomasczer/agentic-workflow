@@ -3,7 +3,8 @@ name: plan-feature
 description: Plan a feature or slice before any implementation and write a short, capped plan to docs/plans/ (one screen for a light slice). Use at the start of every non-trivial slice, from /start-feature; runs in its own context on the best model the account has and returns the plan, its open questions and its decisions for the orchestrator's Stop 1 (the user's approval).
 argument-hint: <feature name / short description>
 context: fork
-model: best
+model: fable
+effort: high
 ---
 
 We are planning: $ARGUMENTS
