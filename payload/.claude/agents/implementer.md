@@ -7,6 +7,12 @@ disallowedTools: Agent
 skills:
   - implement-task
 hooks:
+  PreToolUse:
+    - matcher: SubagentHandback
+      hooks:
+        - type: command
+          command: bash "$CLAUDE_PROJECT_DIR"/.claude/hooks/gate-tests.sh
+          timeout: 600
   Stop:
     - hooks:
         - type: command
