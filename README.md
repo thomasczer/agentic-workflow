@@ -47,7 +47,7 @@ BOOTSTRAP.md   the procedure the agent follows (the heart of this repo)
 install.sh     no-clobber copy of payload/ (+ optional modules) into a target; writes a manifest, --dry-run, --update
 retired        files the toolkit no longer ships, reported when an update finds them
 payload/       copied verbatim: .claude/{skills,agents,hooks}, settings.json, PR template, docs/plans, docs/decisions
-tests/         checks for the toolkit itself (guard-git command matrix, install and update, agent evals)
+tests/         checks for the toolkit itself (guard-git command matrix, install and update, hidden characters, agent evals)
 templates/     filled in during bootstrap: CLAUDE.md, SCOPE_PLAN.md, README.md
 optional/      opt-in modules — time-box (slice clock + budget contract) for projects with a deadline, ai-usage-log (/log-decision + AI_WORKFLOW writeup) for projects that require it
 ```
