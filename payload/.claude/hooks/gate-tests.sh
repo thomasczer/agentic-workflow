@@ -9,6 +9,9 @@
 #   - A non-zero exit blocks the agent from stopping: exit 2, and stderr (the tail of the output) is
 #     fed back to it. Claude Code caps consecutive blocks, so a command that cannot pass does not loop.
 # Needs jq or python3 to read its input; without them the gate is inert.
+# Not loaded at all, without a word, where the folder's workspace trust dialog was never accepted:
+# Claude Code skips a project agent's frontmatter hooks there, and a `claude -p` run does not count
+# as trust (a CI job, a fresh clone). The hooks of settings.json still run in such a folder.
 set -uo pipefail
 
 input=$(cat)
