@@ -11,6 +11,7 @@ Follow the phases in order. The **STOP** markers are real: end your turn and wai
 ## Ground rules
 
 - Never modify, commit to, or push this toolkit repo. Work from a throwaway clone (`git clone <url> "$TMPDIR/agentic-workflow"`; read the files from the clone, not through a web fetch of the repository pages). Delete the clone at the end.
+- **Know which revision you install, and say it.** If the user named one ("… at `<commit>`"), check it out (`git -C <clone> checkout --detach <commit>`) and compare `git -C <clone> rev-parse HEAD` with what they gave, before you read or run anything else from the clone — this file included, read again from that revision; a mismatch is a stop. A branch or a tag can be moved after the user looked at it: resolve it, and give them the full commit it points to. If they named none, tell them the full commit of the clone's `HEAD` before Phase 2. What you install runs in their project (hooks) and is read by every later session as instructions.
 - Installed files are **vendored**: the target project must never depend on this repo at runtime. Anyone cloning the project gets the whole workflow with it.
 - Never overwrite an existing file in the target. Merge, or ask.
 - The user owns scope and design decisions. You draft, recommend, and explain trade-offs; they decide.

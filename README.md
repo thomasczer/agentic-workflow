@@ -12,6 +12,14 @@ In a new or existing project directory, start the agent and say:
 Bootstrap this project with https://github.com/thomasczer/agentic-workflow
 ```
 
+To install a revision you have read, and no other, name its commit — `git ls-remote https://github.com/thomasczer/agentic-workflow HEAD` prints the current one:
+
+```text
+Bootstrap this project with https://github.com/thomasczer/agentic-workflow at <commit>
+```
+
+The agent checks that the clone is at that commit before it reads anything else from it, and tells you which commit it installs either way.
+
 The agent clones this repo to a temp dir, installs the workflow into the project, drafts `SCOPE_PLAN.md` with you (it stops for your decisions), writes a project-specific `CLAUDE.md` with commands it has actually run, smoke-tests the setup, and makes the baseline commit. Everything is **vendored** into the project — no runtime dependency on this repo, and anyone cloning the project gets the workflow with it.
 
 ## Requirements
