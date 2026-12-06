@@ -60,7 +60,7 @@ templates/     filled in during bootstrap: CLAUDE.md, SCOPE_PLAN.md, README.md
 optional/      opt-in modules — time-box (slice clock + budget contract) for projects with a deadline, ai-usage-log (/log-decision + AI_WORKFLOW writeup) for projects that require it
 ```
 
-Manual install, without an agent: `bash install.sh /path/to/project [--with time-box] [--with ai-usage-log]`, then fill the templates yourself. `--dry-run` prints what a run would do and writes nothing. The install writes `.claude/toolkit-manifest` — the revision and a SHA-256 per file — so that a later run tells a file you edited from one that is merely older: it reports what changed in the toolkit, replaces the files you never touched only with `--update`, and never deletes.
+Manual install, without an agent: `bash install.sh /path/to/project [--with time-box] [--with ai-usage-log]`, then fill the templates yourself. `--dry-run` prints what a run would do and writes nothing. The install writes `.claude/toolkit-manifest` — the revision and a SHA-256 per file — so that a later run tells a file you edited from one that is merely older: it reports what changed in the toolkit, replaces the files you never touched only with `--update`, and never deletes (`--from <revision>` gives the same sorting to a project installed before the manifest existed).
 
 ## Evolving it
 

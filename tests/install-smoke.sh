@@ -2,7 +2,8 @@
 # Checks install.sh on throw-away copies: a fresh install and its manifest, a second run, --dry-run, a
 # target that already has a settings.json, then an update from a toolkit that changed a file the project
 # left alone, changed one the project edited, added one and retired one — without and with --update —
-# and --merged, the modules remembered, the files retired before the manifest. Needs git and shasum or
+# and --merged, a project installed before the manifest (--from), the modules remembered, the files retired
+# before the manifest. Needs git and shasum or
 # sha256sum. Usage: bash tests/install-smoke.sh — exits 1 if a check fails.
 set -uo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
@@ -66,6 +67,8 @@ ok "an edit of a file the toolkit left alone is no conflict" hasnt "$T/out" "CON
 ok "it is listed as kept" has "$T/out" "kept — edited in the project, unchanged in the toolkit since (2):"
 verify "$T/a" > "$T/verify" 2>&1
 ok "the manifest check shows the edited file" has "$T/verify" ".claude/hooks/guard-git.sh: FAILED"
+# A project installed before the manifest existed: the same install, without its manifest.
+mkdir "$T/f"; run "$T/f"; rm "$T/f/.claude/toolkit-manifest"; echo '# tailored' >> "$T/f/.claude/hooks/guard-git.sh"
 # Revision two: changes a file the project left alone, changes one it edited, adds one, retires one.
 echo '# changed in the toolkit' >> "$T/tk/payload/.claude/hooks/gate-tests.sh"
 echo 'changed in the toolkit' >> "$T/tk/payload/.claude/skills/review-diff/SKILL.md"
@@ -103,6 +106,22 @@ ok "the retired file is still reported" has "$T/out" "RETIRED"
 rm "$T/a/docs/plans/README.md"; run "$T/a"
 ok "once removed by the project it is no longer reported" hasnt "$T/out" "RETIRED"
 ok "nor reinstalled" test ! -e "$T/a/docs/plans/README.md"
+
+echo "--- a project installed before the manifest existed"
+run "$T/f" --dry-run
+ok "without a record, a file the toolkit changed is a conflict" has "$T/out" ".claude/hooks/gate-tests.sh  (toolkit version:"
+ok "and so is the file the project tailored" has "$T/out" ".claude/hooks/guard-git.sh  (toolkit version:"
+run "$T/f" --from "$rev1" --dry-run
+ok "--from makes the two untouched files updatable" has "$T/out" "NOT replaced without --update (2):"
+ok "--from shows the tailored file as kept" has "$T/out" "kept — edited in the project, unchanged in the toolkit since (1):"
+ok "--from leaves no conflict" hasnt "$T/out" "CONFLICTS"
+ok "--from reports the file retired since" has "$T/out" "docs/plans/README.md  (untouched since the toolkit installed it)"
+run "$T/f" --from "$rev1" --update
+ok "--from with --update replaces the untouched file" has "$T/f/.claude/hooks/gate-tests.sh" "changed in the toolkit"
+ok "and keeps the tailored one" has "$T/f/.claude/hooks/guard-git.sh" "# tailored"
+run "$T/f"
+ok "the manifest it wrote is enough for the next run" hasnt "$T/out" "CONFLICTS"
+ok "a revision the clone does not have is refused" test "$(bash "$T/tk/install.sh" "$T/f" --from 0123456789abcdef >/dev/null 2>&1; echo $?)" -eq 2
 
 echo "--- modules, old layouts, refusals"
 mkdir "$T/c"; run "$T/c" --with time-box

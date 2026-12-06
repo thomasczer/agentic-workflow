@@ -5,11 +5,14 @@
 # shows untouched since the toolkit installed it. Nothing is ever deleted.
 #
 #   bash install.sh <target-dir> [--with <optional-module>]... [--dry-run] [--update] [--merged <path>]...
+#                              [--from <revision>]
 #
 #   --dry-run        print what a run would do; write nothing
 #   --update         also replace the files that changed in the toolkit and are untouched in the project
 #   --merged <path>  a conflict on this file was merged by hand: record the toolkit's current version
 #                    as the one the project's file is based on, so the conflict is not reported again
+#   --from <rev>     for a project installed before the manifest existed: the toolkit revision it was
+#                    installed from (its baseline commit names it), read from this clone's history
 #
 # Writes <target>/.claude/toolkit-manifest: the toolkit revision, the optional modules, and for each
 # file the SHA-256 of the toolkit version the project's file is based on. A later run reads it to
@@ -22,35 +25,52 @@ set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 target=""
 modules=() merged=()
-dry=0 update=0
+dry=0 update=0 from=""
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --with) modules+=("${2:?--with needs a module name}"); shift 2 ;;
     --dry-run) dry=1; shift ;;
     --update) update=1; shift ;;
+    --from) from=${2:?--from needs a toolkit revision}; shift 2 ;;
     --merged) merged+=("${2:?--merged needs a path, relative to the target}"); shift 2 ;;
-    -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,16p' "$0"; exit 0 ;;
     -*) echo "unknown option: $1" >&2; exit 2 ;;
     *) target=$1; shift ;;
   esac
 done
 
-[ -n "$target" ] || { echo "usage: install.sh <target-dir> [--with <module>]... [--dry-run] [--update] [--merged <path>]..." >&2; exit 2; }
+[ -n "$target" ] || { echo "usage: install.sh <target-dir> [--with <module>]... [--dry-run] [--update] [--merged <path>]... [--from <revision>]" >&2; exit 2; }
 [ -d "$target" ] || { echo "target is not a directory: $target" >&2; exit 2; }
 target=$(cd "$target" && pwd)
 [ "$target" != "$here" ] || { echo "refusing to install the toolkit into itself" >&2; exit 2; }
 
-if command -v sha256sum >/dev/null 2>&1; then sha() { sha256sum "$1" | cut -c1-64; }
-elif command -v shasum >/dev/null 2>&1; then sha() { shasum -a 256 "$1" | cut -c1-64; }
-elif command -v openssl >/dev/null 2>&1; then sha() { openssl dgst -sha256 -r "$1" | cut -c1-64; }
+# sha [<file>] — of the file, or of standard input.
+if command -v sha256sum >/dev/null 2>&1; then sha() { sha256sum ${1+"$1"} | cut -c1-64; }
+elif command -v shasum >/dev/null 2>&1; then sha() { shasum -a 256 ${1+"$1"} | cut -c1-64; }
+elif command -v openssl >/dev/null 2>&1; then sha() { openssl dgst -sha256 -r ${1+"$1"} | cut -c1-64; }
 else echo "no sha256sum, shasum or openssl: cannot write or read a manifest" >&2; exit 2
 fi
 
 manifest_rel=.claude/toolkit-manifest
 manifest="$target/$manifest_rel"
 # A manifest line is `<64 hex>  <path>`, the format `shasum -c` reads; `#` lines are its header.
-recorded() { [ -f "$manifest" ] && awk -v p="$1" '!/^#/ && substr($0, 67) == p { print substr($0, 1, 64); exit }' "$manifest" || true; }
+# recorded <path> — the hash of the toolkit version the project's file is based on: from the
+# manifest, else from the toolkit as it was at --from.
+recorded() {
+  local h="" root
+  [ ! -f "$manifest" ] || h=$(awk -v p="$1" '!/^#/ && substr($0, 67) == p { print substr($0, 1, 64); exit }' "$manifest")
+  if [ -z "$h" ] && [ -n "$from" ]; then
+    for root in payload ${modules[@]+"${modules[@]/#/optional/}"}; do
+      git -C "$here" cat-file -e "$from:$root/$1" 2>/dev/null || continue
+      h=$(git -C "$here" show "$from:$root/$1" | sha); break
+    done
+  fi
+  printf '%s' "$h"
+}
+if [ -n "$from" ]; then
+  from=$(git -C "$here" rev-parse --verify -q "$from^{commit}") || { echo "--from: not a revision of this toolkit clone" >&2; exit 2; }
+fi
 previous=""
 if [ -f "$manifest" ]; then
   previous=$(sed -n 's/^# revision: //p' "$manifest" | head -1)
@@ -122,6 +142,20 @@ if [ -f "$manifest" ]; then
     older="$older$line$nl"
   done < "$manifest"
 fi
+if [ -n "$from" ]; then
+  for root in payload ${modules[@]+"${modules[@]/#/optional/}"}; do
+    while IFS= read -r f; do
+      rel=${f#"$root"/}
+      printf '%s' "$shipped" | grep -qxF -- "$rel" && continue
+      [ -e "$target/$rel" ] || continue
+      printf '%s' "$older" | grep -qF -- "  $rel" && continue
+      was=$(git -C "$here" show "$from:$f" | sha)
+      if [ "$(sha "$target/$rel")" = "$was" ]; then retired+=("$rel  (untouched since the toolkit installed it)")
+      else retired+=("$rel  (edited in the project)"); fi
+      older="$older$was  $rel$nl"
+    done < <(git -C "$here" ls-tree -r --name-only "$from" -- "$root" | grep -v "^optional/[^/]*/README.md$")
+  done
+fi
 if [ -f "$here/retired" ]; then
   while IFS= read -r line; do
     case "$line" in '#'*|'') continue ;; esac
@@ -158,6 +192,7 @@ list() { # list <title> <item>...
 }
 echo "toolkit revision: $rev"
 [ -z "$previous" ] || echo "previous revision: $previous"
+[ -z "$from" ] || echo "files without a record are compared with the toolkit at: $from"
 [ -z "${modules[*]-}" ] || echo "modules: ${modules[*]}"
 list "installed" ${installed[@]+"${installed[@]}"}
 [ ${#updated[@]} -eq 0 ] || list "updated — changed in the toolkit, untouched in the project, replaced" "${updated[@]}"
