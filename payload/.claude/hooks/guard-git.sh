@@ -13,7 +13,8 @@
 # Escape hatch, for the user-approved bootstrap baseline only: prefix the command
 # with ALLOW_MAIN=1 (e.g. `ALLOW_MAIN=1 git commit -m "chore: bootstrap ..."`).
 # Stacking a branch on another one on purpose, with the user's agreement: ALLOW_STACK=1.
-# Not covered: `git branch <name>` followed by a plain switch, and `git worktree add -b`.
+# Not covered: `git branch <name>` followed by a plain switch, and `git worktree add -b`; nor the
+# commit and push that Claude Code's own `/ship` runs (2.1.330+): no tool hook runs for them.
 # The branch that counts is the one of the repository the command targets (`cd <dir> && git …`,
 # `git -C <dir> …`) when the command is plain enough to be read with certainty; otherwise the
 # session's repository is judged too and the strictest answer wins. See the block further down.
