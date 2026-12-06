@@ -18,7 +18,7 @@ When installed, the bootstrapping agent must also:
 ## Clock paragraph — `CLAUDE.md`, section "How to work with me"
 
 ```markdown
-The clock: time is wall-clock since the **T0** of `SCOPE_PLAN.md`, read with `bash .claude/scripts/slice-clock.sh` and pasted as printed, never estimated. The orchestrator runs it at the start of every slice, before planning, and passes its output to `/plan-feature` with the slice: a slice whose estimate does not fit in what remains is cut first, with the numbers, and the planner says so at the top of its report. A slice estimated over ~30 min is a `Loop: full`. The orchestrator runs it again before opening the PR and fills the slice's "Measured" cell in `SCOPE_PLAN.md`; the checkpoint rule there applies, and what is measured is never redefined without asking me.
+The clock: time is wall-clock since the **T0** of `SCOPE_PLAN.md`, read with `bash .claude/scripts/slice-clock.sh` and pasted as printed, never estimated. The orchestrator runs it at the start of every slice, before planning, and passes its output to `/plan-feature` with the slice: a slice whose estimate does not fit in what remains is cut first, with the numbers, and the planner says so at the top of its report. The estimate never sets the loop size, which `/plan-feature` chooses on the risk alone: a slice that looks long is cut, not promoted to a full loop. The orchestrator runs it again before opening the PR and fills the slice's "Measured" cell in `SCOPE_PLAN.md`; the checkpoint rule there applies, and what is measured is never redefined without asking me.
 ```
 
 ## Time budget section — `SCOPE_PLAN.md`, after the priorities

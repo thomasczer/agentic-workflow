@@ -9,7 +9,12 @@
     }
   },
   "permissions": {
-    "deny": ["Read(.env)", "Read(.env.*)", "Read(!.env.example)"]
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(!.env.example)",
+      "Bash(gh pr merge *)"
+    ]
   },
   "worktree": {
     "baseRef": "head"

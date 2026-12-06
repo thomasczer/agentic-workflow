@@ -2,7 +2,7 @@
 # Smoke test of slice-clock.sh (sub-directory, "2 h" limit, projection from the budget table, unreadable
 # limit, no default branch), of the format hook (repository boundary, mix from the nearest mix.exs), of the implementer's red-bar
 # gate (gate-tests.sh: off without a command file, blocks on red unless the report declares it, at the stop or at the hand-back of auto mode, passes on green, runs at the repo root)
-# of the post-compaction re-injection (reinject-after-compact.sh: branch, plan, commits, changed and untracked files) and of the orchestrator check (orchestrator-check.sh: records the model — under claude -p from the --model flag or ANTHROPIC_MODEL —, blocks /start-feature off-model, records a /model switch and notes it when the session is orchestrating). Read the output; needs git, jq.
+# of the post-compaction re-injection (reinject-after-compact.sh: branch, plan and its recorded stops, commits, changed and untracked files; silent when a subagent compacted) and of the orchestrator check (orchestrator-check.sh: records the model — under claude -p from the --model flag or ANTHROPIC_MODEL —, blocks /start-feature off-model, records a /model switch and notes it when the session is orchestrating). Read the output; needs git, jq.
 # Usage: bash tests/scripts-smoke.sh
 set -uo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
@@ -136,4 +136,9 @@ mkdir -p "$T/rc" && cd "$T/rc" && git init -q -b main . && git -c user.email=a@b
   git -c user.email=a@b.invalid -c user.name=t commit -q -m "docs: plan slice 03" && echo wip > cart.js && echo x >> docs/plans/03-cart.md
 echo 'on feat/03-cart (expect the branch, docs/plans/03-cart.md, one commit, the plan as A, cart.js untracked):'
 CLAUDE_PROJECT_DIR="$T/rc" bash "$R" < /dev/null; echo "exit $?"
+printf '%s\n' '## Tasks' '1. cart' '' '## Stops' '' '- Stop 1 (2026-12-06): plan approved → yes' '- Stop 2 (2026-12-06): the cart schema → validated → D03.1' >> docs/plans/03-cart.md
+echo 'with a Stops section in the plan (expect its two lines after the plan, and not the Tasks line):'
+jq -n '{hook_event_name:"SessionStart",source:"compact"}' | CLAUDE_PROJECT_DIR="$T/rc" bash "$R" | sed -n '1,6p'
+printf 'when a subagent compacted — agent_id in the input (expect no output, exit 0): '; jq -n '{hook_event_name:"SessionStart",source:"compact",agent_id:"a1b2",agent_type:"implementer"}' | CLAUDE_PROJECT_DIR="$T/rc" bash "$R"; echo "exit $?"
+printf 'an empty agent_id is the main session (expect a first line): '; jq -n '{source:"compact",agent_id:""}' | CLAUDE_PROJECT_DIR="$T/rc" bash "$R" | head -1
 printf 'outside a git work tree (expect no output, exit 0): '; mkdir -p "$T/nogit"; CLAUDE_PROJECT_DIR="$T/nogit" bash "$R" < /dev/null; echo "exit $?"
