@@ -83,7 +83,7 @@ Three kinds, never mixed in one file: current state is rewritten, history is app
 - Test the risky / business-critical logic and the security boundaries. Don't chase coverage on trivial glue.
 - The tests of a task are the scenarios its plan assigns to it, at the level the plan says: the e2e spec for a flow, a unit test only for pure logic (a computation, a parser, a decision at a security boundary). A test that duplicates another, that asserts how the code is written rather than what it does, or that nobody has seen red, is deleted in the slice that meets it.
 - Mock only at a process boundary (the network, the clock, the filesystem, an external program), never a module of this project.
-- The suite has a time budget: <N> minutes for `<test command>` on the CI (<its time when this was written>). A slice that takes it over removes tests before it adds any; the budget is not raised in the slice that hits it.
+- The suite has a time budget: <N> minutes for `<test command>` on the CI, read on the run of a pull request (<its time when this was written>). A slice that takes it over removes tests before it adds any; the budget is not raised in the slice that hits it.
 - A red test is red: zero replays. A flaky test is fixed or skipped (with its issue number) in the slice that meets it, never re-run to see.
 - Once per milestone, on its hardening slice: <the stack's mutation tool, or "no mutation tool for this stack"> on the logic modules; a surviving mutant is a finding, a score is not a target.
 - Priority order here: <the 3–4 riskiest behaviors of THIS project, most critical first>
