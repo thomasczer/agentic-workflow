@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Smoke test of slice-clock.sh (sub-directory, "2 h" limit, projection from the budget table, unreadable
 # limit, no default branch), of the format hook (repository boundary, mix from the nearest mix.exs), of the implementer's red-bar
-# gate (gate-tests.sh: off without a command file, blocks on red, passes on green, runs at the repo root)
+# gate (gate-tests.sh: off without a command file, blocks on red unless the report declares it, at the stop or at the hand-back of auto mode, passes on green, runs at the repo root)
 # of the post-compaction re-injection (reinject-after-compact.sh: branch, plan, commits, changed and untracked files) and of the orchestrator check (orchestrator-check.sh: records the model — under claude -p from the --model flag or ANTHROPIC_MODEL —, blocks /start-feature off-model, records a /model switch and notes it when the session is orchestrating). Read the output; needs git, jq.
 # Usage: bash tests/scripts-smoke.sh
 set -uo pipefail
@@ -55,6 +55,28 @@ mkdir -p "$T/repo/.claude/hooks"
 printf 'no command file: '; gate
 printf '# the test command\ntest -f SCOPE_PLAN.md && echo at-root && false\n' > "$T/repo/.claude/hooks/gate-tests.cmd"
 printf 'red (expect exit 2, Blocked…): '; gate
+# The declared exit: a report with a line starting `GATE RED:` ends the agent on a red bar.
+gater() { jq -n --arg c "$T/repo/web" --arg m "$1" --arg t "${2:-}" '{cwd:$c,hook_event_name:"SubagentStop",last_assistant_message:$m,agent_transcript_path:$t}' | CLAUDE_PROJECT_DIR="$T/repo" MISE_DATA_DIR="$T/no-mise" PATH="${3:-$PATH}" "$BASH" "$G" > "$T/gate.out" 2>&1; echo "exit $? — $(head -c 90 "$T/gate.out")"; }
+printf 'red, the report declares it (expect exit 0): '; gater $'**GATE RED:** the database is not reachable here\n…'
+printf 'red, the words inside a sentence (expect exit 2): '; gater 'All green, no GATE RED: to declare.'
+# Auto mode: the report goes through the SubagentHandback tool, which ends the run, so the gate judges it
+# before the call (PreToolUse, the report in tool_input.message) and the stop that follows runs nothing.
+gateh() { jq -n --arg c "$T/repo/web" --arg m "$1" '{cwd:$c,hook_event_name:"PreToolUse",tool_name:"SubagentHandback",tool_input:{message:$m}}' | CLAUDE_PROJECT_DIR="$T/repo" MISE_DATA_DIR="$T/no-mise" PATH="${2:-$PATH}" "$BASH" "$G" > "$T/gate.out" 2>&1; echo "exit $? — $(head -c 90 "$T/gate.out")"; }
+call() { jq -nc --arg n "$1" '{message:{role:"assistant",content:[{type:"text",text:"…"},{type:"tool_use",name:$n,input:{}}]}}'; }
+call SubagentHandback > "$T/handed-back.jsonl"; { call SubagentHandback; call Bash; } > "$T/worked-since.jsonl"
+printf 'echo run >> %s/runs; false\n' "$T" > "$T/repo/.claude/hooks/gate-tests.cmd"
+runs() { echo "$(wc -l < "$T/runs" 2>/dev/null | tr -d ' ') run(s) of the command so far"; }
+printf 'hand-back on a red bar (expect exit 2, Blocked…): '; gateh 'Task 2 done.'
+printf 'hand-back that declares it (expect exit 0): '; gateh $'Task 2.\nGATE RED: no credential for the registry'
+printf 'the stop after a hand-back (expect exit 0 and still 2 runs): '; gater '' "$T/handed-back.jsonl"; runs
+printf 'a stop after more work since an old hand-back (expect exit 2, 3 runs): '; gater 'Report: done.' "$T/worked-since.jsonl"; runs
+# The same without jq: python3 reads the input and the transcript (MISE_DATA_DIR off: the hook puts mise shims first in PATH).
+nojq="$T/nojq"; mkdir -p "$nojq"; for b in python3 git grep head tail cat bash; do ln -s "$(command -v "$b")" "$nojq/$b"; done
+printf 'without jq — the report declares it (expect exit 0): '; gater 'GATE RED: a test was red before this task' '' "$nojq"
+printf 'without jq — hand-back on a red bar (expect exit 2): '; gateh 'Task 2 done.' "$nojq"
+printf 'without jq — hand-back that declares it (expect exit 0): '; gateh 'GATE RED: the database is down' "$nojq"
+printf 'without jq — the stop after a hand-back (expect exit 0 and still 6 runs): '; gater '' "$T/handed-back.jsonl" "$nojq"; runs
+printf 'without jq — a stop after more work since an old hand-back (expect exit 2, 7 runs): '; gater '' "$T/worked-since.jsonl" "$nojq"; runs
 printf 'test -f SCOPE_PLAN.md\n' > "$T/repo/.claude/hooks/gate-tests.cmd"
 printf 'green at the repo root (expect exit 0): '; gate
 echo "--- orchestrator check (marker in the session scratchpad):"
