@@ -12,6 +12,14 @@ In a new or existing project directory, start the agent and say:
 Bootstrap this project with https://github.com/thomasczer/agentic-workflow
 ```
 
+To install a revision you have read, and no other, name its commit — `git ls-remote https://github.com/thomasczer/agentic-workflow HEAD` prints the current one:
+
+```text
+Bootstrap this project with https://github.com/thomasczer/agentic-workflow at <commit>
+```
+
+The agent checks that the clone is at that commit before it reads anything else from it, and tells you which commit it installs either way.
+
 The agent clones this repo to a temp dir, installs the workflow into the project, drafts `SCOPE_PLAN.md` with you (it stops for your decisions), writes a project-specific `CLAUDE.md` with commands it has actually run, smoke-tests the setup, and makes the baseline commit. Everything is **vendored** into the project — no runtime dependency on this repo, and anyone cloning the project gets the workflow with it.
 
 ## Requirements
@@ -44,14 +52,15 @@ The orchestrator's model is checked by a hook too: `/start-feature` is **blocked
 
 ```text
 BOOTSTRAP.md   the procedure the agent follows (the heart of this repo)
-install.sh     no-clobber copy of payload/ (+ optional modules) into a target
+install.sh     no-clobber copy of payload/ (+ optional modules) into a target; writes a manifest, --dry-run, --update
+retired        files the toolkit no longer ships, reported when an update finds them
 payload/       copied verbatim: .claude/{skills,agents,hooks}, settings.json, PR template, docs/plans, docs/decisions
-tests/         checks for the toolkit itself (guard-git command matrix)
+tests/         checks for the toolkit itself (guard-git command matrix, install and update, hidden characters, agent evals)
 templates/     filled in during bootstrap: CLAUDE.md, SCOPE_PLAN.md, README.md
 optional/      opt-in modules — time-box (slice clock + budget contract) for projects with a deadline, ai-usage-log (/log-decision + AI_WORKFLOW writeup) for projects that require it
 ```
 
-Manual install, without an agent: `bash install.sh /path/to/project [--with time-box] [--with ai-usage-log]`, then fill the templates yourself.
+Manual install, without an agent: `bash install.sh /path/to/project [--with time-box] [--with ai-usage-log]`, then fill the templates yourself. `--dry-run` prints what a run would do and writes nothing. The install writes `.claude/toolkit-manifest` — the revision and a SHA-256 per file — so that a later run tells a file you edited from one that is merely older: it reports what changed in the toolkit, replaces the files you never touched only with `--update`, and never deletes (`--from <revision>` gives the same sorting to a project installed before the manifest existed).
 
 ## Evolving it
 

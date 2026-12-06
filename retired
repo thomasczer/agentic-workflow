@@ -1,0 +1,6 @@
+# Files the toolkit shipped once and no longer does, for the projects installed before install.sh
+# wrote a manifest (a later retirement is read from the manifest itself). One per line:
+# `<path in the project>  <what replaced it>`, two spaces between. install.sh reports the ones
+# still present; it never removes them.
+.claude/skills/tdd/SKILL.md  replaced by implement-task, which the implementer loads
+.claude/skills/verify-slice/SKILL.md  the full check is a subagent of /start-feature, step 3
