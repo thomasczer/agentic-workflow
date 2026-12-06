@@ -22,7 +22,7 @@
 
 ## Review findings
 
-<!-- Every finding the reviewers returned and what became of it: fixed without asking (confirmed; correctness / security / plan conformance — file:line, scenario, the test that covers it), decided by the user, dropped (why it did not hold), optional (not applied). "None" is a valid answer. -->
+<!-- Every finding the reviewers returned and what became of it: fixed without asking (confirmed; correctness / security / plan conformance — file:line, scenario, the test that covers it), decided by the user, dropped (why it did not hold), pre-existing (on lines this slice did not write: the issue opened for it), optional (not applied); the number of review passes (three at most). "None" is a valid answer. -->
 
 ## How I verified
 
