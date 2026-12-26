@@ -1,0 +1,30 @@
+# Checks of the toolkit itself, the ones AGENTS.md asks for after any change. This file is not part
+# of the payload: nothing here is installed into a project. The agent evals (tests/evals/) make real
+# model calls and are run by hand.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: guard-git command matrix
+        run: bash tests/guard-git-matrix.sh
+      - name: install and update
+        run: bash tests/install-smoke.sh
+      - name: no hidden character in a tracked file
+        run: bash tests/hidden-chars.sh
+      - name: scripts smoke run (no assertion — its output is read)
+        run: bash tests/scripts-smoke.sh
+      - name: prettier
+        run: npx --yes prettier@3 --check .
