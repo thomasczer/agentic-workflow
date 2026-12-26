@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 330" width="920" height="330" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<title>The loop: plan, stop 1 (you approve the plan), build, stop 2 (design checkpoint, when there is one), check and review, stop 3 (a finding that changes scope), pull request, stop 4 (you merge), then the next slice.</title>
+<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="920" height="330"><rect width="920" height="330" fill="#fff"/><circle cx="268" cy="105" r="9" fill="#000"/><circle cx="428" cy="105" r="15" fill="#000"/><circle cx="588" cy="105" r="9" fill="#000"/><circle cx="748" cy="105" r="15" fill="#000"/><circle cx="748" cy="225" r="9" fill="#000"/><circle cx="588" cy="225" r="15" fill="#000"/><circle cx="428" cy="225" r="9" fill="#000"/><circle cx="268" cy="225" r="15" fill="#000"/></mask>
+<rect x="168" y="105" width="680" height="120" rx="60" fill="none" stroke="#1f2328" stroke-width="7" mask="url(#m)"/>
+<path d="M157 173 L168 156 L179 173 Z" fill="#1f2328"/>
+<path d="M837 157 L848 174 L859 157 Z" fill="#1f2328"/>
+<circle cx="268" cy="105" r="7.5" fill="none" stroke="#1f2328" stroke-width="4"/>
+<text x="268" y="62" text-anchor="middle" font-size="16" font-weight="600" fill="#1f2328">Plan</text>
+<text x="268" y="81" text-anchor="middle" font-size="13" fill="#59636e">tasks and their tests</text>
+<circle cx="428" cy="105" r="11" fill="#f59f00"/>
+<text x="428" y="62" text-anchor="middle" font-size="16" font-weight="600" fill="#1f2328">Stop 1</text>
+<text x="428" y="81" text-anchor="middle" font-size="13" fill="#59636e">you approve the plan</text>
+<circle cx="588" cy="105" r="7.5" fill="none" stroke="#1f2328" stroke-width="4"/>
+<text x="588" y="45" text-anchor="middle" font-size="16" font-weight="600" fill="#1f2328">Build</text>
+<text x="588" y="64" text-anchor="middle" font-size="13" fill="#59636e">one agent per task,</text>
+<text x="588" y="81" text-anchor="middle" font-size="13" fill="#59636e">held while tests fail</text>
+<circle cx="748" cy="105" r="9" fill="none" stroke="#f59f00" stroke-width="4.5"/>
+<text x="748" y="45" text-anchor="middle" font-size="16" font-weight="600" fill="#1f2328">Stop 2</text>
+<text x="748" y="64" text-anchor="middle" font-size="13" fill="#59636e">design checkpoint,</text>
+<text x="748" y="81" text-anchor="middle" font-size="13" fill="#59636e">when there is one</text>
+<circle cx="748" cy="225" r="7.5" fill="none" stroke="#1f2328" stroke-width="4"/>
+<text x="748" y="262" text-anchor="middle" font-size="16" font-weight="600" fill="#1f2328">Check + review</text>
+<text x="748" y="281" text-anchor="middle" font-size="13" fill="#59636e">the whole suite, and</text>
+<text x="748" y="298" text-anchor="middle" font-size="13" fill="#59636e">fresh-context reviewers</text>
+<circle cx="588" cy="225" r="9" fill="none" stroke="#f59f00" stroke-width="4.5"/>
+<text x="588" y="262" text-anchor="middle" font-size="16" font-weight="600" fill="#1f2328">Stop 3</text>
+<text x="588" y="281" text-anchor="middle" font-size="13" fill="#59636e">a finding that</text>
+<text x="588" y="298" text-anchor="middle" font-size="13" fill="#59636e">changes scope</text>
+<circle cx="428" cy="225" r="7.5" fill="none" stroke="#1f2328" stroke-width="4"/>
+<text x="428" y="262" text-anchor="middle" font-size="16" font-weight="600" fill="#1f2328">Pull request</text>
+<text x="428" y="281" text-anchor="middle" font-size="13" fill="#59636e">one per slice</text>
+<circle cx="268" cy="225" r="11" fill="#f59f00"/>
+<text x="268" y="262" text-anchor="middle" font-size="16" font-weight="600" fill="#1f2328">Stop 4</text>
+<text x="268" y="281" text-anchor="middle" font-size="13" fill="#59636e">you merge</text>
+<text x="146" y="163" text-anchor="end" font-size="14" font-weight="600" fill="#1f2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">/start-feature</text>
+<text x="146" y="181" text-anchor="end" font-size="13" fill="#59636e">then the next slice</text>
+<text x="508" y="162" text-anchor="middle" font-size="15" font-weight="600" fill="#1f2328">one slice, one pull request</text>
+<circle cx="330" cy="183" r="6" fill="#f59f00"/><text x="342" y="187" font-size="12.5" fill="#59636e">you decide</text>
+<circle cx="430" cy="183" r="5" fill="none" stroke="#f59f00" stroke-width="3"/><text x="442" y="187" font-size="12.5" fill="#59636e">you decide, if it comes up</text>
+<circle cx="617" cy="183" r="5" fill="none" stroke="#1f2328" stroke-width="3"/><text x="629" y="187" font-size="12.5" fill="#59636e">the agent</text>
+</svg>
